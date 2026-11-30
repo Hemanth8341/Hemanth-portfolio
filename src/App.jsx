@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import Hero from './components/Hero'
 import Experience from './components/Experience'
 import Projects from './components/Projects'
@@ -6,6 +7,9 @@ import Skills from './components/Skills'
 import Achievements from './components/Achievements'
 import Contact from './components/Contact'
 import Navbar from './components/Navbar'
+import CursorGlow from './components/CursorGlow'
+import SectionDivider from './components/SectionDivider'
+import Loader from './components/Loader'
 
 function App() {
     const [data, setData] = useState(null);
@@ -320,89 +324,111 @@ function App() {
         // Use local data directly to ensure any changes in App.jsx are immediately visible
         setData(fallbackData);
         setProjects(fallbackProjects);
-        setLoading(false);
+        const timer = setTimeout(() => {
+            setLoading(false);
+        }, 1350);
+        return () => clearTimeout(timer);
     }, []);
 
-    if (loading) {
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-[#050508] text-white">
-                <div className="flex flex-col items-center gap-4">
-                    <div className="w-12 h-12 border-4 border-[#ff003c] border-t-transparent rounded-full animate-spin shadow-[0_0_20px_rgba(255,0,60,0.6)]"></div>
-                    <p className="text-xs font-black tracking-widest uppercase text-[#f43f5e] animate-pulse">LOADING HEMANTH'S PORTFOLIO...</p>
-                </div>
-            </div>
-        );
-    }
-
     return (
-        <div className="min-h-screen bg-[#050508] text-slate-100 transition-colors duration-500 flex flex-col selection:bg-[#ff003c] selection:text-white relative">
-            <Navbar />
-            <Hero profile={data.profile} />
-            <main className="flex-1 relative z-10 w-full max-w-[98%] mx-auto px-2 sm:px-4 py-10 space-y-24">
-                <Experience
-                    experience={data.experience}
-                    education={data.education}
-                    positionsOfResponsibility={data.positionsOfResponsibility}
-                />
-                <Projects projects={projects} />
-                <Skills skills={data.skills} additionalStrengths={data.additionalStrengths} />
-                <Achievements achievements={data.achievements} certifications={data.certifications} />
-                <Contact contact={data.profile.contact} />
-            </main>
-
-            {/* Floating Back to Top Button */}
-            {showScrollTop && (
-                <button
-                    onClick={scrollToTop}
-                    className="fixed bottom-6 right-6 z-50 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#ff003c] hover:bg-white text-white hover:text-[#050508] shadow-[0_0_25px_rgba(255,0,60,0.7)] border border-white/20 flex items-center justify-center transition-all duration-300 transform hover:scale-110 active:scale-95 group"
-                    title="Back to Top"
-                    aria-label="Back to Top"
+        <AnimatePresence mode="wait">
+            {loading || !data ? (
+                <Loader key="loader" />
+            ) : (
+                <motion.div
+                    key="main-app"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                    className="min-h-screen bg-[#050508] text-slate-100 transition-colors duration-500 flex flex-col selection:bg-[#ff003c] selection:text-white relative"
                 >
-                    <i className="bi bi-arrow-up text-xl sm:text-2xl font-black group-hover:-translate-y-1 transition-transform"></i>
-                </button>
+                    <CursorGlow />
+                    <Navbar />
+                    <Hero profile={data.profile} />
+                    <main className="flex-1 relative z-10 w-full max-w-[98%] mx-auto px-2 sm:px-4 py-10 space-y-24">
+                        <SectionDivider />
+                        <Experience
+                            experience={data.experience}
+                            education={data.education}
+                            positionsOfResponsibility={data.positionsOfResponsibility}
+                        />
+                        <SectionDivider />
+                        <Projects projects={projects} />
+                        <SectionDivider />
+                        <Skills skills={data.skills} additionalStrengths={data.additionalStrengths} />
+                        <SectionDivider />
+                        <Achievements achievements={data.achievements} certifications={data.certifications} />
+                        <SectionDivider />
+                        <Contact contact={data.profile.contact} />
+                    </main>
+
+                    {/* Floating Back to Top Button */}
+                    <AnimatePresence>
+                        {showScrollTop && (
+                            <motion.button
+                                initial={{ opacity: 0, scale: 0, y: 20 }}
+                                animate={{ opacity: 1, scale: 1, y: 0 }}
+                                exit={{ opacity: 0, scale: 0, y: 20 }}
+                                transition={{ duration: 0.3, type: 'spring', stiffness: 300, damping: 20 }}
+                                onClick={scrollToTop}
+                                className="fixed bottom-6 right-6 z-50 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#ff003c] hover:bg-white text-white hover:text-[#050508] shadow-[0_0_25px_rgba(255,0,60,0.7)] border border-white/20 flex items-center justify-center transition-all duration-300 transform hover:scale-110 active:scale-95 group animate-glow-pulse"
+                                title="Back to Top"
+                                aria-label="Back to Top"
+                            >
+                                <i className="bi bi-arrow-up text-xl sm:text-2xl font-black group-hover:-translate-y-1 transition-transform" />
+                            </motion.button>
+                        )}
+                    </AnimatePresence>
+
+                    {/* Clean Minimal Footer */}
+                    <motion.footer
+                        initial={{ opacity: 0 }}
+                        whileInView={{ opacity: 1 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.8 }}
+                        className="py-10 bg-[#090710] border-t border-[#ff003c]/20 w-full mt-20"
+                    >
+                        <div className="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-6">
+
+                            {/* Left: Brand */}
+                            <div className="flex items-center gap-3">
+                                <div className="w-7 h-7 rounded-full bg-[#ff003c] text-white font-black text-xs flex items-center justify-center shadow-[0_0_10px_rgba(255,0,60,0.6)]">
+                                    HR
+                                </div>
+                                <div>
+                                    <h4 className="font-black text-white text-sm tracking-tight">B. HEMANTH REDDY</h4>
+                                    <p className="text-[11px] text-slate-400 font-light">AI/ML & Full-Stack Developer</p>
+                                </div>
+                            </div>
+
+                            {/* Center: Minimal Page Links (Home, Projects, Skills, Achievements, Contact) */}
+                            <nav className="flex flex-wrap justify-center gap-4 sm:gap-6 text-xs font-bold text-slate-300">
+                                <button onClick={() => scrollToSection('about')} className="hover:text-[#ff003c] transition-colors">
+                                    Home
+                                </button>
+                                <button onClick={() => scrollToSection('projects')} className="hover:text-[#ff003c] transition-colors">
+                                    Projects
+                                </button>
+                                <button onClick={() => scrollToSection('skills')} className="hover:text-[#ff003c] transition-colors">
+                                    Skills
+                                </button>
+                                <button onClick={() => scrollToSection('achievements')} className="hover:text-[#ff003c] transition-colors">
+                                    Achievements
+                                </button>
+                                <button onClick={() => scrollToSection('contact')} className="hover:text-[#ff003c] transition-colors">
+                                    Contact
+                                </button>
+                            </nav>
+
+                            {/* Right: Copyright */}
+                            <div className="text-[11px] text-slate-500 font-mono text-center sm:text-right">
+                                &copy; {new Date().getFullYear()} B. Hemanth Reddy
+                            </div>
+                        </div>
+                    </motion.footer>
+                </motion.div>
             )}
-
-            {/* Clean Minimal Footer */}
-            <footer className="py-10 bg-[#090710] border-t border-[#ff003c]/20 w-full mt-20">
-                <div className="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-6">
-
-                    {/* Left: Brand */}
-                    <div className="flex items-center gap-3">
-                        <div className="w-7 h-7 rounded-full bg-[#ff003c] text-white font-black text-xs flex items-center justify-center shadow-[0_0_10px_rgba(255,0,60,0.6)]">
-                            HR
-                        </div>
-                        <div>
-                            <h4 className="font-black text-white text-sm tracking-tight">B. HEMANTH REDDY</h4>
-                            <p className="text-[11px] text-slate-400 font-light">AI/ML & Full-Stack Developer</p>
-                        </div>
-                    </div>
-
-                    {/* Center: Minimal Page Links (Home, Projects, Skills, Achievements, Contact) */}
-                    <nav className="flex flex-wrap justify-center gap-4 sm:gap-6 text-xs font-bold text-slate-300">
-                        <button onClick={() => scrollToSection('about')} className="hover:text-[#ff003c] transition-colors">
-                            Home
-                        </button>
-                        <button onClick={() => scrollToSection('projects')} className="hover:text-[#ff003c] transition-colors">
-                            Projects
-                        </button>
-                        <button onClick={() => scrollToSection('skills')} className="hover:text-[#ff003c] transition-colors">
-                            Skills
-                        </button>
-                        <button onClick={() => scrollToSection('achievements')} className="hover:text-[#ff003c] transition-colors">
-                            Achievements
-                        </button>
-                        <button onClick={() => scrollToSection('contact')} className="hover:text-[#ff003c] transition-colors">
-                            Contact
-                        </button>
-                    </nav>
-
-                    {/* Right: Copyright */}
-                    <div className="text-[11px] text-slate-500 font-mono text-center sm:text-right">
-                        &copy; {new Date().getFullYear()} B. Hemanth Reddy
-                    </div>
-                </div>
-            </footer>
-        </div>
+        </AnimatePresence>
     );
 }
 
